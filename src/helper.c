@@ -29,3 +29,10 @@ int opent_listenfd(char *port){
     }
     return listenfd;    
 }
+
+void P(sem_t *s){
+    sem_wait(s);
+};
+void V(sem_t *s){
+    sem_post(s);
+}

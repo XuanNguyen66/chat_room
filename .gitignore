@@ -1,1 +1,30 @@
 note.txt
+
+void print_shared_memory(session_table *session) {
+    int i;
+    int count = 0;
+
+    // 1. Khóa Semaphore để đảm bảo không có process nào khác đang GHI lúc ta ĐỌC
+    sem_wait(&session->mutex);
+
+    printf("\n============ [SHARED MEMORY DUMP] ============\n");
+    for (i = 0; i < MAXCLIENT; i++) {
+        // Kiểm tra xem slot này có tin nhắn hay không (dựa vào sender hoặc text)
+        if (session->msg_store[i].text[0] != '\0') {
+            count++;
+            printf(" Slot [%d]:\n", i);
+            printf("   ├─ Sender   : %s\n", session->msg_store[i].from);
+            printf("   ├─ Receiver : %s\n", session->msg_store[i].to);
+            printf("   └─ Message  : %s\n", session->msg_store[i].text);
+            printf(" --------------------------------------------\n");
+        }
+    }
+
+    if (count == 0) {
+        printf(" (Shared Memory hien tai dang trong)\n");
+    }
+    printf("==============================================\n\n");
+
+    // 2. Mở khóa Semaphore
+    sem_post(&session->mutex);
+}

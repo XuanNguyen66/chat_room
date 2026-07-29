@@ -12,18 +12,36 @@
 #include <unistd.h>
 #include <netdb.h>
 #include <errno.h>
-#include <pthread.h>
+#include <semaphore.h>
+#include <sys/mman.h>
+#include <fcntl.h>
+#include <sys/stat.h>
 
 #define MAXLINE 200
 #define LISTENQ 1024
-#define RIO_BUFSIZE 8192
+#define MAXCLIENT 4
 
 typedef struct {
-    char client_name;
+    char from[MAXLINE];
+    char to[MAXLINE];
+    char text[MAXLINE];
+} message_t;
+
+typedef struct {
+    char client_name[MAXLINE];
+    int connfd;
 } client_t;
 
 
+typedef struct{
+    sem_t mutex;
+    client_t session_client[MAXCLIENT];
+    message_t  msg_store[MAXCLIENT];
+} session_table;
+
 
 int opent_listenfd(char *port);
+void P(sem_t *s);
+void V(sem_t *s);
 
 #endif
