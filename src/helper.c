@@ -1,5 +1,8 @@
 #include "lib.h"
 
+char *array_client[2] = {"hunrry", "humberger"};
+int notify_pipes[MAXCLIENT][2];
+
 int opent_listenfd(char *port){
     struct addrinfo hints, *listp, *p;
     int listenfd, optval = 1;
