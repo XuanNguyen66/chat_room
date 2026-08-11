@@ -87,7 +87,7 @@ void client_chat_loop(int connfd, session_table *session, char *client_name, int
 
         if (FD_ISSET(pipe_read_fd, &read_fds)) {
             char dummy;
-            read(pipe_read_fd, &dummy, 1); //
+            read(pipe_read_fd, &dummy, 1);
             
             message_t out_msg;
             if (read_message(client_name, &out_msg, session) == 1) {
@@ -105,6 +105,15 @@ void hello_client(int connfd, session_table *session) {
     int client_idx = -1;
 
     if (handle_client_login(connfd, session, client_name, &client_idx) == 0) {
+
+        for(int i = 0; i < MAXCLIENT; i++){
+            if(i == client_idx){
+                close(notify_pipes[i][1]);
+            } else{
+                close(notify_pipes[i][0]);
+            }
+        }
+
         client_chat_loop(connfd, session, client_name, client_idx);
     }
 }
